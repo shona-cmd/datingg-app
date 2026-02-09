@@ -1,0 +1,139 @@
+<parameter name="content"># Love Uganda - Dating App
+
+A comprehensive dating application designed specifically for Ugandans. Built with modern technologies for web and mobile platforms.
+
+## Features
+
+### Core Features
+- **User Registration & Authentication** - Email, phone number, and social login
+- **Profile Management** - Create detailed profiles with photos, bio, interests
+- **Smart Matching** - Location-based discovery with preference filters
+- **Real-time Messaging** - Chat with your matches instantly
+- **Swipe Interface** - Tinder-style swiping for discovering profiles
+
+### Uganda-Specific Features
+- **Tribe & Cultural Matching** - Filter by Ugandan tribes and ethnicity
+- **Location-Based** - Connect with people from Kampala, Entebbe, Jinja, and across Uganda
+- **Language Preferences** - Match with speakers of Luganda, Runyankole, English, and more
+
+### Premium Features
+- **MTN Mobile Money & Airtel Money Payments** - Pay to: 0761485613
+- Unlimited likes
+- See who liked you
+- Super likes
+- Advanced filters
+
+## Tech Stack
+
+### Backend
+- **NestJS** - Node.js framework
+- **PostgreSQL** with **Prisma ORM**
+- **Socket.io** for real-time features
+- **JWT** authentication
+
+### Web Frontend
+- **Next.js 14** with React
+- **Tailwind CSS** for styling
+- **Framer Motion** for animations
+- **Zustand** for state management
+
+### Mobile App
+- **React Native** with Expo
+- Cross-platform (iOS & Android)
+
+## Project Structure
+
+```
+dating-app/
+├── backend/          # NestJS API server
+│   ├── prisma/       # Database schema
+│   └── src/          # Application modules
+├── web/              # Next.js web application
+│   └── src/          # React components and pages
+├── mobile/           # React Native mobile app
+│   └── src/          # Screens and components
+└── README.md         # This file
+```
+
+## Getting Started
+
+### Prerequisites
+- Node.js 18+
+- PostgreSQL database
+- npm or yarn
+
+### Backend Setup
+```bash
+cd backend
+npm install
+npx prisma generate
+npx prisma migrate dev
+npm run start:dev
+```
+
+### Web Setup
+```bash
+cd web
+npm install
+npm run dev
+```
+
+### Mobile Setup
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+## Environment Variables
+
+Create `.env` file in backend directory:
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/dating_app"
+JWT_SECRET="your-secret-key"
+MTN_API_KEY="your-mtn-api-key"
+AIRTEL_API_KEY="your-airtel-api-key"
+PAYMENT_ADMIN_NUMBER="0761485613"
+```
+
+## API Endpoints
+
+### Authentication
+- `POST /auth/register` - Register new user
+- `POST /auth/login` - Login user
+- `GET /auth/profile` - Get user profile
+
+### Users
+- `GET /users/discover` - Get discovery profiles
+- `PUT /users/profile` - Update profile
+- `POST /users/photos` - Upload photos
+
+### Matching
+- `POST /swipes/like` - Like a profile
+- `POST /swipes/pass` - Pass on a profile
+- `GET /matches` - Get all matches
+
+### Messages
+- `GET /messages/:matchId` - Get messages
+- `POST /messages/:matchId` - Send message
+
+### Payments
+- `POST /payments/initiate` - Initiate mobile money payment
+- `POST /payments/verify` - Verify payment
+
+## Payment Integration
+
+Payments are processed via:
+- **MTN Mobile Money**
+- **Airtel Money**
+
+Admin payment number: **0761485613**
+
+## License
+
+MIT License
+
+## Support
+
+For support, email support@loveuganda.com
+</parameter>

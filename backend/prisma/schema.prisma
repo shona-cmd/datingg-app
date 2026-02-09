@@ -1,0 +1,167 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  password         String
+  phoneNumber      String?  @unique
+  firstName        String
+  lastName         String
+  gender           String
+  dateOfBirth      DateTime
+  bio              String?
+  avatar           String?
+  location         String?
+  district         String?
+  tribe            String?
+  languages        String[]
+  religion         String?
+  occupation       String?
+  height           String?
+  relationshipGoal String?
+  isPremium        Boolean  @default(false)
+  premiumExpiresAt DateTime?
+  isVerified       Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  lastActive       DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  photos           Photo[]
+  swipes           Swipe[]
+  matchesAsUser1   Match[]  @relation("User1")
+  matchesAsUser2   Match[]  @relation("User2")
+  messages         Message[]
+  payments         Payment[]
+  notifications    Notification[]
+  reports          Report[] @relation("ReportedBy")
+  reportsReceived  Report[] @relation("ReportedUser")
+  blocks           Block[]  @relation("Blocker")
+  blockedBy        Block[]  @relation("Blocked")
+
+  @@index([email])
+  @@index([location])
+}
+
+model Photo {
+  id        String   @id @default(uuid())
+  url       String
+  isPrimary Boolean  @default(false)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Swipe {
+  id          String   @id @default(uuid())
+  type        String   // LIKE, PASS, SUPER_LIKE
+  userId      String
+  targetUserId String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, targetUserId])
+  @@index([userId])
+  @@index([targetUserId])
+}
+
+model Match {
+  id          String   @id @default(uuid())
+  userId1     String
+  userId2     String
+  user1       User     @relation("User1", fields: [userId1], references: [id], onDelete: Cascade)
+  user2       User     @relation("User2", fields: [userId2], references: [id], onDelete: Cascade)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  messages    Message[]
+
+  @@unique([userId1, userId2])
+  @@index([userId1])
+  @@index([userId2])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  type      String   @default("TEXT") // TEXT, IMAGE, VOICE, VIDEO
+  matchId   String
+  senderId  String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([matchId])
+  @@index([senderId])
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  userId        String
+  amount        Int
+  phoneNumber   String
+  provider      String   // MTN, AIRTEL
+  type          String   // PREMIUM_MONTHLY, PREMIUM_QUARTERLY, PREMIUM_YEARLY
+  status        String   @default("PENDING") // PENDING, COMPLETED, FAILED
+  transactionId String?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   // NEW_MATCH, MESSAGE, LIKE, SUPER_LIKE, PAYMENT
+  message   String
+  data      Json?
+  readAt    DateTime?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([readAt])
+}
+
+model Report {
+  id           String   @id @default(uuid())
+  reportedById String
+  reportedUserId String
+  reason       String
+  description  String?
+  status       String   @default("PENDING") // PENDING, REVIEWED, RESOLVED
+  reportedBy   User     @relation("ReportedBy", fields: [reportedById], references: [id], onDelete: Cascade)
+  reportedUser User     @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@index([reportedById])
+  @@index([reportedUserId])
+}
+
+model Block {
+  id         String   @id @default(uuid())
+  blockerId  String
+  blockedId  String
+  blocker    User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked    User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
